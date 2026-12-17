@@ -8,6 +8,7 @@ const {
 } = require("@langchain/google-genai");
 
 const { SystemMessage, HumanMessage } = require("@langchain/core/messages");
+const {ChatPromptTemplate}=require("@langchain/core/prompts"); 
 
 const app = express();
 
@@ -48,27 +49,41 @@ dotenv.config();
 
 // testEmbeddings();
 
-const chatModel = new ChatGoogleGenerativeAI({
-  model: "gemini-3.8-flash",
-  apiKey: process.env.GOOGLE_API_KEY,
-  temperature: 0.7,
-  maxOutputTokens: 5000,
-  maxRetries: 3,
+// const chatModel = new ChatGoogleGenerativeAI({
+//   model: "gemini-3.8-flash",
+//   apiKey: process.env.GOOGLE_API_KEY,
+//   temperature: 0.7,
+//   maxOutputTokens: 5000,
+//   maxRetries: 3,
+// });
+
+// const runChat =async()=>{
+//     try {
+//       const result= await chatModel.invoke([
+//         new SystemMessage(`You are a strict JavaScript interviewer. Give short technical answers.`),
+//         new HumanMessage(`Explain closure in javascript`)
+//       ])
+
+//       console.log(result.content);
+//     } catch (error) {
+//       console.log(error);
+//     }
+// };
+
+// runChat();
+
+const promptTemplate=ChatPromptTemplate.fromMessages([
+  ["system","You are an experienced {subject} teacher. Explain concepts in {level} language."],
+  ["human","Explain {topic}"]
+]);
+
+
+const prompt=await promptTemplate.invoke({
+  subject:"javascript",
+  level:"expert",
+  topic:"closures"
 });
 
-const runChat =async()=>{
-    try {
-      const result= await chatModel.invoke([
-        new SystemMessage(`You are a strict JavaScript interviewer. Give short technical answers.`),
-        new HumanMessage(`Explain closure in javascript`)
-      ])
-
-      console.log(result.content);
-    } catch (error) {
-      console.log(error);
-    }
-};
-
-runChat();
+console.log(prompt);
 
 console.log("faaah")
