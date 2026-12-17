@@ -8,7 +8,7 @@ const {
 } = require("@langchain/google-genai");
 
 const { SystemMessage, HumanMessage } = require("@langchain/core/messages");
-const {ChatPromptTemplate}=require("@langchain/core/prompts"); 
+const { ChatPromptTemplate } = require("@langchain/core/prompts");
 
 const app = express();
 
@@ -49,13 +49,13 @@ dotenv.config();
 
 // testEmbeddings();
 
-// const chatModel = new ChatGoogleGenerativeAI({
-//   model: "gemini-3.8-flash",
-//   apiKey: process.env.GOOGLE_API_KEY,
-//   temperature: 0.7,
-//   maxOutputTokens: 5000,
-//   maxRetries: 3,
-// });
+const chatModel = new ChatGoogleGenerativeAI({
+  model: "gemini-3.8-flash",
+  apiKey: process.env.GOOGLE_API_KEY,
+  temperature: 0.7,
+  maxOutputTokens: 5000,
+  maxRetries: 3,
+});
 
 // const runChat =async()=>{
 //     try {
@@ -72,18 +72,32 @@ dotenv.config();
 
 // runChat();
 
-const promptTemplate=ChatPromptTemplate.fromMessages([
-  ["system","You are an experienced {subject} teacher. Explain concepts in {level} language."],
-  ["human","Explain {topic}"]
-]);
+async function func() {
+  const promptTemplate = ChatPromptTemplate.fromMessages([
+    [
+      "system",
+      "You are an experienced {subject} teacher. Explain concepts in {level} language.",
+    ],
+    ["human", "Explain {topic}"],
+  ]);
 
+  const partialPrompt = await promptTemplate.partial({
+    subject: "javascript",
+    level: "expert",
+  });
 
-const prompt=await promptTemplate.invoke({
-  subject:"javascript",
-  level:"expert",
-  topic:"closures"
-});
+  const prompt = await partialPrompt.invoke({
+    subject: "python",
+    topic:"dictionary"
+  });
 
-console.log(prompt);
+  console.log(prompt.messages);
 
-console.log("faaah")
+  const res = await chatModel.invoke(prompt);
+
+  console.log(res.content);
+}
+
+func();
+
+console.log("faaah");
